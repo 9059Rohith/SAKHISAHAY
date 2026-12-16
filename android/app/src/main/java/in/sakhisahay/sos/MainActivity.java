@@ -1,6 +1,8 @@
 package in.sakhisahay.sos;
 
 import android.Manifest;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
 import android.app.Activity;
 import android.content.*;
 import android.content.pm.PackageManager;
@@ -19,6 +21,8 @@ import java.util.UUID;
 public final class MainActivity extends Activity {
     static final String ORIGIN = "https://sakhisahay-9059.vercel.app";
     private WebView site;
+    private TextToSpeech speaker;
+    private boolean speakerReady;
     private GeolocationPermissions.Callback geo;
     private String geoOrigin;
     private boolean trusted(Uri u) {
@@ -46,7 +50,7 @@ public final class MainActivity extends Activity {
         setContentView(frame);
         frame.requestApplyInsets();
         WebSettings settings=site.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.2.1");
+        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.2.2");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);
@@ -82,7 +86,21 @@ public final class MainActivity extends Activity {
             WebViewCompat.addWebMessageListener(site,"SakhiPhone",Collections.singleton(ORIGIN),(view,message,origin,main,reply)->{
                 if(!main || !trusted(origin)) return;
                 String action=message.getData();
-                if ("register".equals(action)){
+                if ("dictate:en".equals(action) || "dictate:kn".equals(action)) {
+                    Intent mic = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    mic.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    mic.putExtra(RecognizerIntent.EXTRA_LANGUAGE, action.endsWith("kn") ? "kn-IN" : "en-IN");
+                    try { startActivityForResult(mic, 3); }
+                    catch (ActivityNotFoundException e) { emit("voiceError","No speech recognizer is installed."); }
+                } else if ("stopSpeech".equals(action)) {
+                    if (speaker != null) speaker.stop();
+                } else if (action != null && (action.startsWith("speak:en:") || action.startsWith("speak:kn:"))) {
+                    if (!speakerReady || speaker.setLanguage(java.util.Locale.forLanguageTag(action.startsWith("speak:kn:") ? "kn-IN" : "en-IN")) < 0) {
+                        emit("voiceError", "A voice for this language is unavailable on this phone.");
+                    } else if (speaker.speak(action.substring(9, Math.min(action.length(), 4009)), TextToSpeech.QUEUE_FLUSH, null, "reply") == TextToSpeech.ERROR) {
+                        emit("voiceError","Playback unavailable.");
+                    }
+                } else if ("register".equals(action)){
                     if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
                         requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
                     } else registration();
@@ -94,7 +112,18 @@ public final class MainActivity extends Activity {
                 }
             });
         }
+        speaker = new TextToSpeech(this, status -> speakerReady = status == TextToSpeech.SUCCESS);
         open(getIntent());
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request,result,data);
+        if (request != 3) return;
+        java.util.List<String> words = result == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+        emit("dictation", words == null || words.isEmpty() ? "" : words.get(0));
+    }
+    @Override protected void onDestroy() {
+        if (speaker != null) { speaker.stop(); speaker.shutdown(); }
+        super.onDestroy();
     }
     private void registration(){
         if (!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){

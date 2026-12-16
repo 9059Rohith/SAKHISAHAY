@@ -1,3 +1,4 @@
+import VoiceControls from "../components/VoiceControls";
 import { requestId } from "../lib/requestId";
 import { AnimatedHeading } from "../components/Motion";
 import { useEffect, useRef, useState } from "react";
@@ -117,7 +118,7 @@ function Chatbot() {
       .get("/chat/messages?page_size=100")
       .then((data) => {
         if (active) {
-          setMessages(data.items.toReversed());
+          setMessages(data.items.slice().reverse());
           setHistoryPages(data.pages);
         }
       })
@@ -182,7 +183,7 @@ function Chatbot() {
       const data = await api.get(
         `/chat/messages?page_size=100&page=${historyPage + 1}`,
       );
-      setMessages((prev) => [...data.items.toReversed(), ...prev]);
+      setMessages((prev) => [...data.items.slice().reverse(), ...prev]);
       setHistoryPage(data.page);
     } catch (e) {
       setError(errorText(e));
@@ -361,6 +362,17 @@ function Chatbot() {
             </div>
           </div>
 
+          <VoiceControls
+            key={language}
+            language={language}
+            disabled={isReplying}
+            reply={messages.filter((m) => m.role === "assistant").slice(-1)[0]}
+            onTranscript={(text) =>
+              setInputValue((previous) =>
+                [previous, text].filter(Boolean).join(" "),
+              )
+            }
+          />
           {/* Input */}
           <form className="chatbot-form" onSubmit={handleSubmit} noValidate>
             <div className="chatbot-input-row">
