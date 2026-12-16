@@ -67,7 +67,7 @@ def create_app(settings=None, database=None):
     production = settings.app_env == "production"
     app = FastAPI(
         title=settings.app_name,
-        version="1.2.0",
+        version="1.2.1",
         lifespan=lifespan,
         docs_url=None if production else "/docs",
         redoc_url=None,
@@ -257,7 +257,7 @@ def create_app(settings=None, database=None):
     @app.get("/version", response_model=s.Version, tags=["Operations"])
     async def version():
         return {
-            "version": "1.2.0",
+            "version": "1.2.1",
             "git_sha": os.getenv("VERCEL_GIT_COMMIT_SHA") or settings.git_sha,
             "build_time": settings.build_time,
         }

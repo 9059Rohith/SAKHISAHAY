@@ -28,10 +28,25 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         SosMessaging.channel(this);
         site = new WebView(this);
-        setContentView(site);
-        site.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.setBackgroundColor(0xff302637);
+        frame.addView(site);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            getWindow().getInsetsController().setSystemBarsAppearance(0,
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            frame.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets space = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(space.left, space.top, space.right, space.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(frame);
+        frame.requestApplyInsets();
         WebSettings settings=site.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.2");
+        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.2.1");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);

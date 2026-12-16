@@ -8,8 +8,8 @@ android {
         applicationId 'in.sakhisahay.sos'
         minSdk 24
         targetSdk 35
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.2.1'
         resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
         resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
         resValue 'string', 'google_api_key', client.api_key[0].current_key
