@@ -67,6 +67,7 @@ class Message(BaseModel):
 
 
 class ContactIn(Strict):
+    email: EmailStr | None = None
     name: str = Field(min_length=2, max_length=100)
     phone: str = Field(pattern=r"^[6-9]\d{9}$")
     relationship: Literal["Family", "Friend", "Guardian", "Other"]
@@ -155,6 +156,8 @@ class AlertOut(DocumentOut):
     message: str
     coordinates: Coordinates | None = None
     status: Literal["active", "resolved"]
+    available_channels: list[str] = Field(default_factory=list)
+    dispatch: dict[str, str] = Field(default_factory=dict)
     contacts: list[ContactOut] = Field(default_factory=list)
 
 

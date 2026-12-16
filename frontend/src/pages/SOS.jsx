@@ -23,8 +23,8 @@ function ConfirmSOS({ onCancel, onConfirm, busy }) {
     >
       <h2 id="sos-confirm-title">Create an SOS alert?</h2>
       <p>
-        This saves an alert and gives you call, SMS and share buttons for your
-        trusted contacts. Confirm sending in your phone’s messaging app.
+        Save an alert, then choose a contact and a channel. You can include your
+        location with the message.
       </p>
       <p style={{ marginTop: 15 }}>
         Emergency services are not automatically notified. In immediate danger,{" "}
@@ -138,6 +138,31 @@ export default function SOS() {
   const alertText = alert
     ? `${alert.message}${alert.coordinates ? ` My location: https://www.openstreetmap.org/?mlat=${alert.coordinates.latitude}&mlon=${alert.coordinates.longitude}#map=17/${alert.coordinates.latitude}/${alert.coordinates.longitude}` : ""}`
     : "I need help. Please call me as soon as possible.";
+  const notify = async (contact, channel) => {
+    setBusy(true);
+    setError("");
+    try {
+      const { message: status } = await api.post(
+        `/alerts/${alert.id}/contacts/${contact.id}/${channel}`,
+      );
+      setAlert((previous) => ({
+        ...previous,
+        dispatch: {
+          ...previous.dispatch,
+          [`${contact.id}_${channel}`]: status,
+        },
+      }));
+      setMessage(
+        status === "accepted"
+          ? `Provider accepted the ${channel} alert for ${contact.name}.`
+          : `Delivery is ${status}. You can also contact ${contact.name} directly.`,
+      );
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   const share = async () => {
     try {
       if (navigator.share)
@@ -190,9 +215,8 @@ export default function SOS() {
             Include my current location if available
           </label>
           <p className="small-note">
-            An SOS is a saved personal alert. Calls and SMS open on your device
-            and require your action. No automatic police dispatch or SMS
-            delivery is claimed.
+            Choose “Open” to review a message in your own app. A “Send” button
+            submits the alert through a configured provider.
           </p>
           {alert && (
             <div style={{ marginTop: 20 }}>
@@ -235,6 +259,42 @@ export default function SOS() {
                   >
                     Open SMS
                   </a>
+                  <a
+                    className="night-button secondary"
+                    href={`https://wa.me/91${c.phone}?text=${encodeURIComponent(alertText)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open WhatsApp
+                  </a>
+                  {c.email && (
+                    <a
+                      className="night-button secondary"
+                      href={`mailto:${encodeURIComponent(c.email)}?subject=SakhiSahay%20SOS&body=${encodeURIComponent(alertText)}`}
+                    >
+                      Open email
+                    </a>
+                  )}
+                  {alert?.available_channels
+                    ?.filter((ch) => ch !== "email" || c.email)
+                    .map((ch) => {
+                      const status = alert.dispatch?.[`${c.id}_${ch}`];
+                      const label = {
+                        whatsapp: "WhatsApp",
+                        sms: "SMS",
+                        email: "email",
+                      }[ch];
+                      return (
+                        <button
+                          key={ch}
+                          disabled={busy || Boolean(status)}
+                          className="night-button"
+                          onClick={() => notify(c, ch)}
+                        >
+                          {status ? `${label} · ${status}` : `Send ${label}`}
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
             ))

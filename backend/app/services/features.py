@@ -1,9 +1,14 @@
+import asyncio
+import json
 from datetime import timedelta
+from email.message import EmailMessage
 
 import httpx
 
 from ..core.exceptions import AppError
 from ..core.security import now, random_token, token_hash
+from ..repositories import object_id
+from .mail import Mailer
 
 
 class FeatureService:
@@ -87,7 +92,81 @@ class FeatureService:
         )
         contacts = await self.repo.list("contacts", user_id, page_size=100)
         await self.repo.audit(user_id, "sos_saved", "alerts", result["id"])
-        return {**result, "contacts": contacts["items"]}
+        return {**result, "contacts": contacts["items"], "available_channels": self.channels()}
+
+    def channels(self):
+        cfg = self.settings
+        channels = ["email"] if Mailer(cfg).available else []
+        if cfg.twilio_account_sid and cfg.twilio_auth_token:
+            if cfg.twilio_sms_from:
+                channels.append("sms")
+            if cfg.twilio_whatsapp_from and cfg.twilio_whatsapp_content_sid:
+                channels.append("whatsapp")
+        return channels
+
+    async def notify(self, user, alert_id, contact_id, channel):
+        alert = await self.repo.get("alerts", alert_id, user["id"])
+        contact = await self.repo.get("contacts", contact_id, user["id"])
+        if not contact or not alert or alert["status"] != "active":
+            raise AppError(404, "NOT_FOUND", "Active alert or contact unavailable")
+        if channel not in self.channels() or (channel == "email" and not contact.get("email")):
+            raise AppError(409, "UNAVAILABLE", "Use the contact's messaging app for this channel.")
+        key = f"{contact_id}_{channel}"
+        existing = alert.get("dispatch", {}).get(key)
+        if existing:
+            return {"message": existing}
+        if self.settings.rate_limit_enabled:
+            await self.repo.rate_limit("notify:" + user["id"], 20, 3600)
+        field = f"dispatch.{key}"
+        query = {"_id": object_id(alert_id), "user_id": user["id"], "status": "active"}
+        claimed = await self.repo.update_where(
+            "alerts", {**query, field: {"$exists": False}}, {field: "pending"}
+        )
+        if not claimed:
+            latest = await self.repo.get("alerts", alert_id, user["id"])
+            return {
+                "message": (
+                    latest.get("dispatch", {}).get(key, "unavailable") if latest else "unavailable"
+                )
+            }
+        coords = alert.get("coordinates")
+        location = (
+            f"https://www.openstreetmap.org/?mlat={coords['latitude']}&mlon={coords['longitude']}"
+            if coords
+            else "Location unavailable"
+        )
+        body = f"{user['full_name']} sent a SakhiSahay SOS. Please contact them immediately. {location}"
+        cfg = self.settings
+        status = "accepted"
+        try:
+            async with asyncio.timeout(12):
+                if channel == "email":
+                    message = EmailMessage()
+                    message["Subject"] = "SakhiSahay SOS"
+                    message["From"] = cfg.email_from
+                    message["To"] = contact["email"]
+                    message.set_content(body)
+                    await Mailer(cfg).send_message(message, attempts=1)
+                else:
+                    phone = "+91" + contact["phone"]
+                    payload = {"From": cfg.twilio_sms_from, "To": phone, "Body": body}
+                    if channel == "whatsapp":
+                        payload = {
+                            "From": "whatsapp:" + cfg.twilio_whatsapp_from,
+                            "To": "whatsapp:" + phone,
+                            "ContentSid": cfg.twilio_whatsapp_content_sid,
+                            "ContentVariables": json.dumps({"1": user["full_name"], "2": location}),
+                        }
+                    url = f"https://api.twilio.com/2010-04-01/Accounts/{cfg.twilio_account_sid}/Messages.json"
+                    async with httpx.AsyncClient(timeout=10) as client:
+                        response = await client.post(
+                            url, data=payload, auth=(cfg.twilio_account_sid, cfg.twilio_auth_token)
+                        )
+                        response.raise_for_status()
+        except (AppError, httpx.HTTPError, TimeoutError, ValueError):
+            status = "unconfirmed"
+        await self.repo.update("alerts", alert_id, {field: status}, user["id"])
+        return {"message": status}
 
     async def resolve(self, user_id, id):
         result = await self.repo.update("alerts", id, {"status": "resolved"}, user_id)

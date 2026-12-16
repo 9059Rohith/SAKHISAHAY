@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_sms_from: str = ""
+    twilio_whatsapp_from: str = ""
+    twilio_whatsapp_content_sid: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_security: Literal["auto", "starttls", "tls", "none"] = "auto"

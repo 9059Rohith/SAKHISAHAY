@@ -7,7 +7,7 @@ import { Pagination } from "../components/PageShell";
 
 const RELATIONSHIPS = ["Family", "Friend", "Guardian", "Other"];
 
-const EMPTY_FORM = { name: "", phone: "", relationship: "" };
+const EMPTY_FORM = { name: "", email: "", phone: "", relationship: "" };
 
 /* ---------- Inline SVG icons ---------- */
 
@@ -248,6 +248,7 @@ function EmergencyContacts() {
     const cleanContact = {
       name: formData.name.trim(),
       phone: formData.phone.trim(),
+      email: formData.email.trim() || null,
       relationship: formData.relationship,
     };
 
@@ -276,6 +277,7 @@ function EmergencyContacts() {
     setFormData({
       name: contact.name,
       phone: contact.phone,
+      email: contact.email || "",
       relationship: contact.relationship,
     });
     setErrors({});
@@ -338,8 +340,8 @@ function EmergencyContacts() {
           <p className="ec-notice" role="note">
             <InfoIcon />
             <span>
-              Contacts are saved securely in your account. SOS lets you call or
-              open an SMS to these people; you confirm sending on your device.
+              Choose contacts who have agreed to receive your SOS messages by
+              phone, WhatsApp or email.
             </span>
           </p>
         </section>
@@ -426,6 +428,17 @@ function EmergencyContacts() {
                 )}
               </div>
 
+              <div className="ec-field">
+                <label htmlFor="ec-email">Email (optional)</label>
+                <input
+                  id="ec-email"
+                  name="email"
+                  type="email"
+                  className="ec-input"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+              </div>
               <div className="ec-field">
                 <label htmlFor="ec-relationship">Relationship</label>
                 <select

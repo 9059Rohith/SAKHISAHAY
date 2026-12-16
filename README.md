@@ -10,7 +10,7 @@ SakhiSahay brings trusted contacts, private location sharing, practical AI guida
 
 The homepage follows the supplied cherry-blossom illustration reference: navy skies, rose and violet accents, translucent glass panels, fourteen optimized illustrations and six homepage sections. Strong layered parallax, floating title letters, repeatable word reveals, scroll-linked paragraph highlighting and moving typography animate the homepage. Inside the application, a modern light workspace pairs the same lotus branding and serif headings with white cards, deep plum text, a lavender canvas and clear navigation.
 
-> Emergency services are not automatically dispatched. Call and SMS controls open the device's native apps and require the user to confirm sending. Private incident records are personal records, not official police complaints. In immediate danger in India, call 112.
+> Emergency services are not automatically dispatched. After creating an alert, choose a trusted contact and a channel. Open WhatsApp, SMS or email to review a draft, or use a configured provider’s Send button. Private incident records are personal records, not official police complaints. In immediate danger in India, call 112.
 
 ## Contents
 
@@ -47,6 +47,14 @@ The homepage follows the supplied cherry-blossom illustration reference: navy sk
 | Operations | Health/readiness/version endpoints, structured errors, migrations, logical backup/restore tools and deployment configuration |
 
 Email verification and email-based password recovery are implemented behind configurable SMTP. The deployed app provides saved recovery codes independently of email delivery. See [external services](#external-services-and-limitations) for infrastructure that is not provisioned.
+
+## Sending SOS messages
+
+Add a trusted contact’s Indian mobile number and optional email under Emergency Contacts. Create an SOS with or without coordinates. Choose **Open WhatsApp**, **Open SMS** or **Open email** to review and send from your own account. A compatible messaging app is required.
+
+For server-side sending, configure SMTP as described below. Twilio SMS uses `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_SMS_FROM`. WhatsApp uses the same credentials, a registered `TWILIO_WHATSAPP_FROM` number and an approved `TWILIO_WHATSAPP_CONTENT_SID` template whose variables are the sender’s name (1) and location link or location-unavailable text (2). Use numbers in international format. Only message contacts who agreed to receive alerts.
+
+Each **Send** button submits one message for that alert, recipient and channel. **Accepted** means the provider accepted the request. **Pending** or **unconfirmed** means receipt is unknown. You can contact the person directly using the Open buttons.
 
 ## Visual experience
 

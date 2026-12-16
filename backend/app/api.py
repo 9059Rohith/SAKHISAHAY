@@ -265,6 +265,17 @@ async def create_alert(data: s.AlertIn, request: Request, user: User):
     return await request.app.state.features.alert(user["id"], data)
 
 
+@router.post("/alerts/{id}/contacts/{contact_id}/{channel}", response_model=s.Message, tags=["SOS"])
+async def notify_contact(
+    id: str,
+    contact_id: str,
+    channel: Literal["sms", "whatsapp", "email"],
+    request: Request,
+    user: User,
+):
+    return await request.app.state.features.notify(user, id, contact_id, channel)
+
+
 @router.patch("/alerts/{id}/resolve", response_model=s.AlertOut, tags=["SOS"])
 async def resolve_alert(id: str, request: Request, user: User):
     return await request.app.state.features.resolve(user["id"], id)

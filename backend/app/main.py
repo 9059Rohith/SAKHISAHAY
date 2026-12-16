@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -255,7 +256,11 @@ def create_app(settings=None, database=None):
 
     @app.get("/version", response_model=s.Version, tags=["Operations"])
     async def version():
-        return {"version": "1.0.0", "git_sha": settings.git_sha, "build_time": settings.build_time}
+        return {
+            "version": "1.0.0",
+            "git_sha": os.getenv("VERCEL_GIT_COMMIT_SHA") or settings.git_sha,
+            "build_time": settings.build_time,
+        }
 
     app.include_router(router, prefix=settings.api_v1_prefix)
     return app

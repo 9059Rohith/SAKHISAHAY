@@ -59,7 +59,10 @@ class Mailer:
             f"""<!doctype html><html><body style="margin:0;background:#f5f0f8;font-family:Arial,sans-serif;color:#34263f"><main style="max-width:560px;margin:32px auto;padding:32px;background:#fff;border-radius:18px"><p style="color:#79558e;letter-spacing:2px">SAKHISAHAY</p><h1 style="font-family:Georgia,serif;font-weight:500">{escape(purpose)}</h1><p>Continue securely using the button below.</p><p style="margin:28px 0"><a href="{escape(link, quote=True)}" style="display:inline-block;padding:14px 22px;border-radius:10px;background:#79558e;color:#fff;text-decoration:none">{escape(purpose)}</a></p><p>This one-time link expires in 30 minutes.</p><p style="font-size:13px;color:#65576f">If you did not request this email, you can ignore it. Never share this link or your password.</p><hr style="border:0;border-top:1px solid #e9e3ee"><p style="font-family:Georgia,serif;color:#79558e">Together for safer tomorrows.</p></main></body></html>""",
             subtype="html",
         )
-        for attempt in range(3):
+        await self.send_message(msg)
+
+    async def send_message(self, msg, attempts=3):
+        for attempt in range(attempts):
             try:
                 await aiosmtplib.send(
                     msg,
@@ -74,7 +77,7 @@ class Mailer:
                 )
                 return
             except (aiosmtplib.SMTPException, OSError) as exc:
-                if attempt == 2 or isinstance(exc, aiosmtplib.SMTPAuthenticationError):
+                if attempt + 1 == attempts or isinstance(exc, aiosmtplib.SMTPAuthenticationError):
                     logger.warning(
                         json.dumps(
                             {"event": "email_delivery_failed", "error_type": type(exc).__name__}
