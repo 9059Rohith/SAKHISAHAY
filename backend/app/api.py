@@ -342,3 +342,38 @@ async def email_status(request: Request, user: Annotated[dict, Depends(require_r
         "sender_configured": bool(settings.email_from),
         "authentication_configured": bool(settings.smtp_user and settings.smtp_password),
     }
+
+
+async def mutual_thread(peer: str, request: Request, user: User):
+    incoming = await request.app.state.features.incoming_contacts(user)
+    if not any(row["id"] == peer and row["mutual"] for row in incoming["items"]):
+        raise AppError(403, "CONTACT_REQUIRED", "Chat requires a mutual verified contact.")
+    return ":".join(sorted([peer, user["id"]]))
+
+
+@router.get("/messages/{peer}")
+async def contact_messages(peer: str, request: Request, user: User):
+    thread = await mutual_thread(peer, request, user)
+    rows = (
+        await request.app.state.repo.db.contact_messages.find({"thread": thread})
+        .sort("_id", -1)
+        .limit(100)
+        .to_list(100)
+    )
+    return {
+        "items": [
+            {"id": str(row["_id"]), "text": row["text"], "mine": row["sender"] == user["id"]}
+            for row in reversed(rows)
+        ]
+    }
+
+
+@router.post("/messages/{peer}", status_code=201)
+async def send_contact_message(peer: str, data: s.ContactMessage, request: Request, user: User):
+    thread = await mutual_thread(peer, request, user)
+    repo = request.app.state.repo
+    await repo.rate_limit("chat-contact:" + user["id"], 60, 60)
+    await repo.create(
+        "contact_messages", {"thread": thread, "sender": user["id"], "text": data.text}
+    )
+    return {"message": "Sent"}

@@ -13,6 +13,7 @@ const navigation = [
   ["/dashboard", "home", "Dashboard"],
   ["/emergency-contacts", "users", "Trusted contacts"],
   ["/location", "pin", "Live location"],
+  ["/messages", "chat", "Contact chat"],
   ["/chatbot", "sparkles", "AI companion"],
   ["/reporting", "shield", "My incidents"],
   ["/safety-information", "book", "Safety resources"],
@@ -221,16 +222,6 @@ export default function InteriorFrame({ children }) {
       >
         <InteriorBackdrop pathname={pathname} />
         <header className="portal-header">
-          <button
-            className="portal-menu-toggle"
-            ref={menuButton}
-            aria-label="Open application menu"
-            aria-expanded={menu}
-            aria-controls="application-navigation"
-            onClick={() => setMenu(!menu)}
-          >
-            <Icon name="menu" />
-          </button>
           <div className="portal-breadcrumb">
             <strong>{title}</strong>
             <span>Your space</span>
@@ -283,6 +274,28 @@ export default function InteriorFrame({ children }) {
           )}
           {children}
         </div>
+        <nav className="phone-dock" aria-label="Quick navigation">
+          {[
+            ["/dashboard", "home", "Home"],
+            ["/emergency-contacts", "users", "Contacts"],
+            ["/sos", "siren", "SOS"],
+            ["/messages", "chat", "Chat"],
+          ].map(([to, icon, label]) => (
+            <NavLink key={to} to={to}>
+              <Icon name={icon} size={21} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+          <button
+            ref={menuButton}
+            aria-expanded={menu}
+            aria-controls="application-navigation"
+            onClick={() => setMenu(true)}
+          >
+            <Icon name="menu" size={21} />
+            More
+          </button>
+        </nav>
         <footer className="portal-footer">
           <span>Your choices. Your pace. Your safety.</span>
           <Link to="/safety-information">

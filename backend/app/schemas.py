@@ -210,3 +210,7 @@ class Version(BaseModel):
     version: str
     git_sha: str
     build_time: str
+
+
+class ContactMessage(Strict):
+    text: str = Field(min_length=1, max_length=1000)

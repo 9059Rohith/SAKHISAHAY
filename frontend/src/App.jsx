@@ -18,6 +18,7 @@ import Location from "./pages/Location";
 import Chatbot from "./pages/Chatbot";
 import Reporting from "./pages/Reporting";
 import SafetyInformation from "./pages/SafetyInformation";
+import Messages from "./pages/Messages";
 import SOS from "./pages/SOS";
 import {
   AccountPage,
@@ -103,6 +104,14 @@ function AppRoutes() {
               element={
                 <Protected>
                   <Location />
+                </Protected>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <Protected>
+                  <Messages />
                 </Protected>
               }
             />

@@ -671,7 +671,12 @@ function EmergencyContacts() {
                         <h3 className="ec-contact-name">{contact.name}</h3>
                         <p className="ec-contact-phone">
                           <PhoneIcon />
-                          <span>+91 {contact.phone}</span>
+                          <a
+                            href={`tel:+91${contact.phone}`}
+                            aria-label={`Call ${contact.name}`}
+                          >
+                            Call +91 {contact.phone}
+                          </a>
                         </p>
                         <span className="ec-tag">{contact.relationship}</span>
                       </div>

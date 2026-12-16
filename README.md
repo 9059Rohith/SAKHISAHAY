@@ -50,7 +50,9 @@ Email verification and email-based password recovery are implemented behind conf
 
 ## Sending SOS messages
 
-Install `android/releases/SakhiSahay.apk` (v1.1, Android 7 or later) on both phones. Use a separate verified email account on each phone. Under Account, tap **Enable phone alerts**, allow notifications and save your callback number. Google Play services and a current Android System WebView are required for app alerts.
+Install `android/releases/SakhiSahay.apk` (v1.2, Android 7 or later) on both phones. Use a separate verified email account on each phone. Under Account, tap **Enable phone alerts**, allow notifications and save your callback number. Google Play services and a current Android System WebView are required for app alerts.
+
+On phones, the bottom navigation opens Home, Contacts, SOS, Chat and More. Mutual verified contacts can exchange messages in Chat and open the phone dialer.
 
 Save your contact's account email and Indian mobile number in Emergency Contacts. The other person can select **Add back** and save to make the contact mutual. **Send SOS** on the dashboard or header starts an alert, requests location and sends email and app notifications. Opening the SOS page directly lets you review location settings before confirming. SMS, telephone and WhatsApp buttons open the corresponding apps.
 

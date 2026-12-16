@@ -2315,3 +2315,109 @@
     margin-left: auto;
   }
 }
+
+.night-home .landscape,
+.night-home .scene-background,
+.night-home .home-copy,
+.night-home .home-tools,
+.night-home .story-copy,
+.night-home .scene-caption,
+.night-home .prepared-heading,
+.night-home .finale-copy {
+  transform: none !important;
+  animation: none !important;
+  will-change: auto;
+}
+.night-home .scene-background {
+  top: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.night-home .petals {
+  display: none;
+}
+.phone-dock {
+  display: none;
+}
+@media (max-width: 900px) {
+  .phone-dock {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #fffafd;
+    color: #402340;
+    border-top: 1px solid #ddcedc;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+    box-shadow: 0 -3px 16px #30102c14;
+    z-index: 80;
+  }
+  .phone-dock a,
+  .phone-dock button {
+    display: flex;
+    min-height: 50px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font:
+      600 12px/1.2 Inter,
+      sans-serif;
+    text-decoration: none;
+  }
+  .phone-dock .active {
+    background: #f0e1ee;
+    color: #70265e;
+  }
+  .phone-dock a[href="/sos"] {
+    color: #952b3e;
+  }
+  .portal-workspace {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+  .portal-app .portal-sidebar {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 84vh;
+    overflow: auto;
+    transform: translateY(110%);
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .portal-app.menu-open .portal-sidebar {
+    transform: none;
+  }
+}
+
+.contact-thread {
+  display: grid;
+  gap: 8px;
+  margin: 1rem 0;
+  max-height: 42vh;
+  overflow: auto;
+}
+.contact-thread p {
+  border-radius: 14px;
+  background: #ede6f0;
+  color: #37263b;
+  padding: 10px 14px;
+  max-width: 85%;
+  justify-self: start;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-thread .outgoing {
+  justify-self: end;
+  background: #573753;
+  color: white;
+}
+.contact-thread strong {
+  display: block;
+  font-size: 0.78em;
+}

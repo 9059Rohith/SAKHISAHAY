@@ -38,6 +38,7 @@ class FeatureService:
         )
         items = [
             {
+                "id": str(person["_id"]),
                 "name": person["full_name"],
                 "email": person["email"],
                 "phone": person.get("phone"),

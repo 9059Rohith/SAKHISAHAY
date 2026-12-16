@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         setContentView(site);
         site.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         WebSettings settings=site.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.1");
+        settings.setUserAgentString(settings.getUserAgentString()+" SakhiSahayAndroid/1.2");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);

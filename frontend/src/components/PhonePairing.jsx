@@ -13,7 +13,7 @@ export default function PhonePairing() {
         if (detail.event !== "registration") return;
         const result = await api.post("/phones/register", {
           ...detail.value,
-          by_email: navigator.userAgent.includes("SakhiSahayAndroid/1.1"),
+          by_email: /SakhiSahayAndroid\/1\.[12]\b/.test(navigator.userAgent),
         });
         if (active) {
           window.SakhiPhone.postMessage("paired:" + result.message);

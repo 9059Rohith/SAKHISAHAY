@@ -16,7 +16,7 @@ public final class SosMessaging extends FirebaseMessagingService {
     static void channel(Context context) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationChannel channel = new NotificationChannel(CHANNEL, "Emergency SOS alerts", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Alerts from phones paired with your SakhiSahay code");
+        channel.setDescription("Audible SOS alerts from your trusted contacts");
         channel.enableVibration(true);
         channel.setSound(Uri.parse("android.resource://"+context.getPackageName()+"/raw/sakhi_sos"),
             new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).build());
@@ -44,6 +44,7 @@ public final class SosMessaging extends FirebaseMessagingService {
         int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent open = PendingIntent.getActivity(this,0,view,flags);
         String body = data.get("message");
+        if (hasMap) body += "\nTap to view live location.";
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this,CHANNEL) :
             new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH)
                 .setSound(Uri.parse("android.resource://"+getPackageName()+"/raw/sakhi_sos")).setVibrate(new long[]{0,300,150,300});

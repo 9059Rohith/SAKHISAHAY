@@ -1,3 +1,4 @@
+import PhonePairing from "../components/PhonePairing";
 import { queueSos } from "../lib/sosIntent";
 import { AnimatedHeading } from "../components/Motion";
 import { useEffect, useState } from "react";
@@ -93,6 +94,7 @@ export default function Dashboard() {
           </small>
         </section>
       </div>
+      <PhonePairing />
       <div className="dashboard-tools">
         {tools.map((tool) => (
           <Link to={tool.to} key={tool.to} className="dashboard-tool">

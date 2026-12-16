@@ -69,6 +69,7 @@ class Repository:
             await self.db.audit_logs.create_index([("actor_id", 1), ("created_at", -1)])
             await self.db.audit_logs.create_index("created_at", expireAfterSeconds=90 * 86400)
             await self.db.rate_limits.create_index("expires_at", expireAfterSeconds=0)
+            await self.db.contact_messages.create_index([("thread", 1), ("_id", -1)])
             self.indexes_ready = True
 
     async def create(self, collection, data):

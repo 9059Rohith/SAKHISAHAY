@@ -165,46 +165,6 @@ export default function Home() {
   const [demo, setDemo] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notifications, setNotifications] = useState(false);
-  useEffect(() => {
-    const element = root.current;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0,
-      x = 0,
-      y = 0,
-      scroll = 0;
-    const update = () => {
-      element.style.setProperty("--px", `${x}px`);
-      element.style.setProperty("--py", `${y}px`);
-      element.style.setProperty("--sy", `${scroll}px`);
-      frame = 0;
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const pointer = (e) => {
-      x = (e.clientX / innerWidth - 0.5) * 46;
-      y = (e.clientY / innerHeight - 0.5) * 32;
-      schedule();
-    };
-    const onScroll = () => {
-      scroll = Math.min(window.scrollY, innerHeight) * 0.38;
-      schedule();
-    };
-    const reset = () => {
-      x = 0;
-      y = 0;
-      schedule();
-    };
-    window.addEventListener("pointermove", pointer, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("pointerleave", reset);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", pointer);
-      window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("pointerleave", reset);
-    };
-  }, []);
   return (
     <div className="night-home" ref={root}>
       <div className="landscape" aria-hidden="true" />
