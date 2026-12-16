@@ -97,7 +97,7 @@ class FeatureService:
     def channels(self):
         cfg = self.settings
         channels = ["email"] if Mailer(cfg).available else []
-        if cfg.twilio_account_sid and cfg.twilio_auth_token:
+        if cfg.twilio_auth:
             if cfg.twilio_sms_from:
                 channels.append("sms")
             if cfg.twilio_whatsapp_from and cfg.twilio_whatsapp_content_sid:
@@ -159,9 +159,7 @@ class FeatureService:
                         }
                     url = f"https://api.twilio.com/2010-04-01/Accounts/{cfg.twilio_account_sid}/Messages.json"
                     async with httpx.AsyncClient(timeout=10) as client:
-                        response = await client.post(
-                            url, data=payload, auth=(cfg.twilio_account_sid, cfg.twilio_auth_token)
-                        )
+                        response = await client.post(url, data=payload, auth=cfg.twilio_auth)
                         response.raise_for_status()
         except (AppError, httpx.HTTPError, TimeoutError, ValueError):
             status = "unconfirmed"

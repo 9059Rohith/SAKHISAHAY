@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4.1-mini"
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
+    twilio_api_key_sid: str = ""
+    twilio_api_key_secret: str = ""
     twilio_sms_from: str = ""
     twilio_whatsapp_from: str = ""
     twilio_whatsapp_content_sid: str = ""
@@ -60,6 +62,15 @@ class Settings(BaseSettings):
             if not self.frontend_url.startswith("https://"):
                 raise ValueError("Production FRONTEND_URL must use HTTPS")
         return self
+
+    @property
+    def twilio_auth(self) -> tuple[str, str] | None:
+        if self.twilio_account_sid:
+            if self.twilio_api_key_sid and self.twilio_api_key_secret:
+                return self.twilio_api_key_sid, self.twilio_api_key_secret
+            if self.twilio_auth_token:
+                return self.twilio_account_sid, self.twilio_auth_token
+        return None
 
     @property
     def origins(self) -> list[str]:

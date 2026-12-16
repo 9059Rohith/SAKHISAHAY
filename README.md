@@ -52,7 +52,7 @@ Email verification and email-based password recovery are implemented behind conf
 
 Add a trusted contact’s Indian mobile number and optional email under Emergency Contacts. Create an SOS with or without coordinates. Choose **Open WhatsApp**, **Open SMS** or **Open email** to review and send from your own account. A compatible messaging app is required.
 
-For server-side sending, configure SMTP as described below. Twilio SMS uses `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_SMS_FROM`. WhatsApp uses the same credentials, a registered `TWILIO_WHATSAPP_FROM` number and an approved `TWILIO_WHATSAPP_CONTENT_SID` template whose variables are the sender’s name (1) and location link or location-unavailable text (2). Use numbers in international format. Only message contacts who agreed to receive alerts.
+For server-side sending, configure SMTP as described below. Twilio SMS uses `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_SMS_FROM`. You can supply `TWILIO_API_KEY_SID` and `TWILIO_API_KEY_SECRET` in place of the auth token. WhatsApp uses the same credentials, a registered `TWILIO_WHATSAPP_FROM` number and an approved `TWILIO_WHATSAPP_CONTENT_SID` template whose variables are the sender’s name (1) and location link or location-unavailable text (2). Use numbers in international format. Only message contacts who agreed to receive alerts.
 
 Each **Send** button submits one message for that alert, recipient and channel. **Accepted** means the provider accepted the request. **Pending** or **unconfirmed** means receipt is unknown. You can contact the person directly using the Open buttons.
 

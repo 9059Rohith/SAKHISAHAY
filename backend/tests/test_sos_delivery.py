@@ -12,7 +12,8 @@ async def test_sos_dispatch_once(user, monkeypatch, channel):
     client, app, _ = user
     cfg = app.state.settings
     cfg.twilio_account_sid = "test"
-    cfg.twilio_auth_token = "test"
+    cfg.twilio_api_key_sid = "SKtest"
+    cfg.twilio_api_key_secret = "test-secret"
     cfg.twilio_sms_from = "+10000000000"
     cfg.twilio_whatsapp_from = "+10000000000"
     cfg.twilio_whatsapp_content_sid = "HXtest"
@@ -54,6 +55,7 @@ async def test_sos_dispatch_once(user, monkeypatch, channel):
             assert inbox.messages[0]["To"] == "friend@example.com"
         else:
             mock.assert_awaited_once()
+            assert mock.call_args.kwargs["auth"] == ("SKtest", "test-secret")
             payload = mock.call_args.kwargs["data"]
             if channel == "sms":
                 assert payload["To"] == "+919876543210" and "SOS" in payload["Body"]
