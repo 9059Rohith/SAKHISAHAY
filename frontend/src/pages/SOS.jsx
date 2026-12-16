@@ -120,7 +120,10 @@ export default function SOS() {
   const create = async () => {
     if (busy || creating.current) return;
     creating.current = true;
-    const popup = primary ? window.open("about:blank", "_blank") : null;
+    const popup =
+      primary && !window.SakhiPhone
+        ? window.open("about:blank", "_blank")
+        : null;
     if (popup) {
       popup.opener = null;
       popup.document.title = "Preparing WhatsApp message";
@@ -207,7 +210,7 @@ export default function SOS() {
         items: [r, ...previous.items.filter((a) => a.id !== r.id)].slice(0, 10),
       }));
       setMessage(
-        `SOS saved. Use the contact buttons for SMS, calls or WhatsApp.${includeLocation && !coordinates ? " Location was unavailable and has not been included." : ""}`,
+        `SOS saved. ${Object.values(r.phone_alerts || {}).length ? "Android push: " + Object.values(r.phone_alerts).join(", ") + ". " : ""}Use the contact buttons for SMS, calls or WhatsApp.${includeLocation && !coordinates ? " Location was unavailable and has not been included." : ""}`,
       );
     } catch (e) {
       popup?.close();

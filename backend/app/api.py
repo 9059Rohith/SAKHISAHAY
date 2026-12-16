@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from . import schemas as s
 from .core.exceptions import AppError
 from .core.security import verify_password
+from .services import phone_push
 
 router = APIRouter()
 SIGNUP_EMAIL_TIMEOUT_SECONDS = 6
@@ -151,6 +152,18 @@ async def profile(data: s.Profile, request: Request, user: User):
     )
 
 
+@router.get("/phones/readiness", response_model=s.Message, tags=["SOS"])
+async def phone_readiness(request: Request):
+    return await phone_push.readiness(request.headers.get("x-vercel-oidc-token"))
+
+
+@router.post("/phones/register", response_model=s.Message, tags=["SOS"])
+async def register_phone(data: s.PhoneRegistration, request: Request, user: User):
+    return await phone_push.register(
+        request.app.state.repo, request.app.state.settings, user["id"], data
+    )
+
+
 @router.get("/contacts", response_model=s.Page[s.ContactOut], tags=["Contacts"])
 async def contacts(
     request: Request, user: User, page: PageNumber = 1, page_size: PageSize = 20, q: Search = ""
@@ -264,7 +277,10 @@ async def alerts(request: Request, user: User, page: PageNumber = 1, page_size: 
 
 @router.post("/alerts", response_model=s.AlertOut, status_code=201, tags=["SOS"])
 async def create_alert(data: s.AlertIn, request: Request, user: User):
-    return await request.app.state.features.alert(user, data)
+    alert = await request.app.state.features.alert(user, data)
+    return await phone_push.dispatch(
+        request.app.state.repo, alert, user["id"], request.headers.get("x-vercel-oidc-token")
+    )
 
 
 @router.patch("/alerts/{id}/position", response_model=s.Message, tags=["SOS"])

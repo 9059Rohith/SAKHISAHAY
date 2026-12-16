@@ -7,7 +7,13 @@ import { Pagination } from "../components/PageShell";
 
 const RELATIONSHIPS = ["Family", "Friend", "Guardian", "Other"];
 
-const EMPTY_FORM = { name: "", email: "", phone: "", relationship: "" };
+const EMPTY_FORM = {
+  pairing_code: "",
+  name: "",
+  email: "",
+  phone: "",
+  relationship: "",
+};
 
 /* ---------- Inline SVG icons ---------- */
 
@@ -249,6 +255,7 @@ function EmergencyContacts() {
       name: formData.name.trim(),
       phone: formData.phone.trim(),
       email: formData.email.trim() || null,
+      pairing_code: formData.pairing_code.trim().toUpperCase() || null,
       relationship: formData.relationship,
     };
 
@@ -278,6 +285,7 @@ function EmergencyContacts() {
       name: contact.name,
       phone: contact.phone,
       email: contact.email || "",
+      pairing_code: contact.pairing_code || "",
       relationship: contact.relationship,
     });
     setErrors({});
@@ -428,6 +436,23 @@ function EmergencyContacts() {
                 )}
               </div>
 
+              <div className="ec-field">
+                <label htmlFor="ec-pair">
+                  SakhiSahay phone pairing code (optional)
+                </label>
+                <input
+                  id="ec-pair"
+                  name="pairing_code"
+                  className="ec-input"
+                  maxLength={16}
+                  value={formData.pairing_code}
+                  onChange={handleChange}
+                />
+                <p className="ec-hint">
+                  Use the code from your contact’s Android app to send an
+                  audible SOS.
+                </p>
+              </div>
               <div className="ec-field">
                 <label htmlFor="ec-email">Email (optional)</label>
                 <input

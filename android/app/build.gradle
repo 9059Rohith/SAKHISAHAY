@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+def firebase = new groovy.json.JsonSlurper().parse(file('google-services.json'))
+def client = firebase.client.find { it.client_info.android_client_info.package_name == 'in.sakhisahay.sos' }
+android {
+    namespace 'in.sakhisahay.sos'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'in.sakhisahay.sos'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
+        resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
+        resValue 'string', 'google_api_key', client.api_key[0].current_key
+        resValue 'string', 'project_id', firebase.project_info.project_id
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.1.2'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import PageShell, { Feedback } from "../components/PageShell";
 import { api, errorText } from "../lib/api";
+import PhonePairing from "../components/PhonePairing";
 import { useAuth } from "../lib/auth";
 
 export function RecoveryCode() {
@@ -240,6 +241,7 @@ export function AccountPage() {
       <Feedback error={error} message={message} />
       <div className="two-columns">
         <section className="glass-panel">
+          <PhonePairing />
           <h2>Profile</h2>
           <p className="small-note">
             {user.email} ·{" "}

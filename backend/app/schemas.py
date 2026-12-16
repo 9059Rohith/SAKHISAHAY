@@ -68,7 +68,13 @@ class Message(BaseModel):
     message: str
 
 
+class PhoneRegistration(Strict):
+    device: str = Field(pattern=r"^[0-9a-f-]{36}$")
+    token: str = Field(min_length=20, max_length=4096)
+
+
 class ContactIn(Strict):
+    pairing_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{16}$")
     email: EmailStr | None = None
     name: str = Field(min_length=2, max_length=100)
     phone: str = Field(pattern=r"^[6-9]\d{9}$")
@@ -158,6 +164,7 @@ class AlertIn(Strict):
 
 
 class AlertOut(DocumentOut):
+    phone_alerts: dict[str, str] = Field(default_factory=dict)
     sender_name: str | None = None
     sender_phone: str | None = None
     tracking_token: str | None = None

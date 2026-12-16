@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "151572459907",
+    "project_id": "sakhisahay-sos-mobile-9059",
+    "storage_bucket": "sakhisahay-sos-mobile-9059.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151572459907:android:6bb9703c49bdf3776d06b6",
+        "android_client_info": {
+          "package_name": "in.sakhisahay.sos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3zw22BnR0307NtO6EatTeHj9Wc1dV58E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
