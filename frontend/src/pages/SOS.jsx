@@ -1,5 +1,7 @@
+import { requestId } from "../lib/requestId";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { consumeSos } from "../lib/sosIntent";
+import { Link, useLocation } from "react-router-dom";
 import PageShell, { Feedback, Pagination } from "../components/PageShell";
 import { Icon } from "../components/Icons";
 import { useAuth } from "../lib/auth";
@@ -97,7 +99,7 @@ export default function SOS() {
     contacts.find((c) => c.id === selected && mobile(c)) ||
     contacts.find(mobile);
   const creating = useRef(false);
-  const key = useRef(crypto.randomUUID());
+  const key = useRef(requestId());
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -171,10 +173,18 @@ export default function SOS() {
           "I need help. Please contact me or come to my location if it is safe.",
         coordinates,
         share_live: includeLocation && Boolean(coordinates),
+        email_contacts: true,
         idempotency_key: key.current,
       });
       setStopped(false);
-      setEmailResults({});
+      setEmailResults(
+        Object.fromEntries(
+          Object.entries(r.email_results || {}).map(([id, status]) => [
+            r.id + id,
+            status,
+          ]),
+        ),
+      );
       setAlert(r);
       const target =
         r.contacts.find((c) => c.id === primary?.id && mobile(c)) ||
@@ -187,7 +197,7 @@ export default function SOS() {
             encodeURIComponent(emergencyText(r)),
         );
       else popup?.close();
-      if (r.available_channels?.includes("email")) {
+      if (!r.email_results && r.available_channels?.includes("email")) {
         for (const c of r.contacts.filter((c) => c.email)) {
           void api.post(`/alerts/${r.id}/contacts/${c.id}/email`).then(
             (response) =>
@@ -224,6 +234,10 @@ export default function SOS() {
       setBusy(false);
     }
   };
+  const route = useLocation();
+  useEffect(() => {
+    if (consumeSos() && !alert) void create();
+  }, [route.key, alert, create]);
   const resolve = async (id) => {
     setBusy(true);
     setError("");
@@ -237,7 +251,7 @@ export default function SOS() {
         setFallback(null);
         setTracking("");
         setAlert(null);
-        key.current = crypto.randomUUID();
+        key.current = requestId();
       }
       setHistory(await api.get(`/alerts?page=${page}&page_size=10`));
       setMessage("Alert marked resolved.");

@@ -25,6 +25,8 @@ export function csrfToken() {
 async function request(path, options = {}, retry = true) {
   const { method = "GET", body, signal } = options;
   let response;
+  const controller = signal ? null : new AbortController();
+  const timeout = controller && setTimeout(() => controller.abort(), 45000);
   const requestCsrf = csrfToken();
   try {
     response = await fetch(`${BASE}${path}`, {
@@ -35,7 +37,7 @@ async function request(path, options = {}, retry = true) {
         ...(method === "GET" ? {} : { "X-CSRF-Token": requestCsrf }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: signal || AbortSignal.timeout(45000),
+      signal: signal || controller.signal,
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;
@@ -44,6 +46,8 @@ async function request(path, options = {}, retry = true) {
       message:
         "Unable to connect. Check your internet connection and try again.",
     });
+  } finally {
+    clearTimeout(timeout);
   }
   const data = await response.json().catch(() => null);
   if (

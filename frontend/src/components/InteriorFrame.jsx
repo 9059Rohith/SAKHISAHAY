@@ -1,3 +1,4 @@
+import { queueSos } from "../lib/sosIntent";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon, Lotus } from "./Icons";
@@ -238,8 +239,12 @@ export default function InteriorFrame({ children }) {
             <span className="portal-private">
               <Icon name="shield" size={16} /> Personal & private
             </span>
-            <Link to="/sos" className="portal-sos-link">
-              <Icon name="siren" size={19} /> Open SOS
+            <Link
+              to="/sos"
+              onClick={user ? queueSos : undefined}
+              className="portal-sos-link"
+            >
+              <Icon name="siren" size={19} /> Send SOS
             </Link>
             {user ? (
               <button

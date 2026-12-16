@@ -145,6 +145,8 @@ function InfoIcon() {
 /* ---------- Page component ---------- */
 
 function EmergencyContacts() {
+  const [incoming, setIncoming] = useState(null);
+  const [incomingError, setIncomingError] = useState("");
   const [contacts, setContacts] = useState([]);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
@@ -188,6 +190,24 @@ function EmergencyContacts() {
     return () => controller.abort();
   }, [page, query]);
 
+  useEffect(() => {
+    let active = true;
+    api.get("/contacts/incoming").then(
+      (data) => {
+        if (active) {
+          setIncoming(data);
+          setIncomingError("");
+        }
+      },
+      (e) => {
+        if (active) setIncomingError(errorText(e));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [contacts]);
+
   const isEditing = editingId !== null;
 
   /* ----- Form handlers ----- */
@@ -229,6 +249,8 @@ function EmergencyContacts() {
         "This phone number is already saved as an emergency contact.";
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()))
+      newErrors.email = "Enter a valid email address.";
     if (!formData.relationship) {
       newErrors.relationship = "Please choose a relationship.";
     }
@@ -349,7 +371,8 @@ function EmergencyContacts() {
             <InfoIcon />
             <span>
               Choose contacts who have agreed to receive your SOS messages by
-              phone, WhatsApp or email.
+              phone, WhatsApp or email. Verified contacts can see your name,
+              account email and callback number when you add them.
             </span>
           </p>
         </section>
@@ -454,8 +477,11 @@ function EmergencyContacts() {
                 </p>
               </div>
               <div className="ec-field">
-                <label htmlFor="ec-email">Email (optional)</label>
+                <label htmlFor="ec-email">Email (required)</label>
                 <input
+                  required
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "ec-email-error" : undefined}
                   id="ec-email"
                   name="email"
                   type="email"
@@ -465,6 +491,11 @@ function EmergencyContacts() {
                 />
               </div>
               <div className="ec-field">
+                {errors.email && (
+                  <p id="ec-email-error" className="ec-error" role="alert">
+                    {errors.email}
+                  </p>
+                )}
                 <label htmlFor="ec-relationship">Relationship</label>
                 <select
                   id="ec-relationship"
@@ -525,7 +556,7 @@ function EmergencyContacts() {
           >
             <div className="ec-list-header">
               <h2 id="ec-list-heading" className="ec-card-title">
-                Your contacts
+                Your emergency contacts
               </h2>
               <span className="ec-count">
                 {meta.total} {meta.total === 1 ? "contact" : "contacts"}
@@ -541,6 +572,46 @@ function EmergencyContacts() {
               </p>
             )}
 
+            <section
+              aria-label="People who have you as an emergency contact"
+              style={{ overflowWrap: "anywhere" }}
+            >
+              <h3>People who have you as an emergency contact</h3>
+              {incomingError && <p role="alert">{incomingError}</p>}
+              {incoming?.verification_required ? (
+                <p>Verify your email in Profile to see these contacts.</p>
+              ) : incoming?.items?.length ? (
+                incoming.items.map((person) => (
+                  <p key={person.email}>
+                    <strong>{person.name}</strong> · {person.email}{" "}
+                    {person.mutual ? (
+                      " · Mutual contact"
+                    ) : (
+                      <button
+                        type="button"
+                        className="night-button secondary"
+                        onClick={() => {
+                          setEditingId(null);
+                          setFormData({
+                            ...EMPTY_FORM,
+                            name: person.name,
+                            email: person.email,
+                            phone: person.phone || "",
+                            relationship: "Other",
+                          });
+                          setErrors({});
+                          nameInputRef.current?.focus();
+                        }}
+                      >
+                        Add back
+                      </button>
+                    )}
+                  </p>
+                ))
+              ) : (
+                incoming && <p>No verified contacts have added you yet.</p>
+              )}
+            </section>
             <label className="night-form" style={{ margin: "16px 0" }}>
               Search contacts
               <input

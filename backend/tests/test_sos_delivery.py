@@ -70,7 +70,12 @@ async def test_provider_timeout_is_unconfirmed_and_retry_does_not_resend(user, m
     contact = (
         await client.post(
             "/api/v1/contacts",
-            json={"name": "Trusted Friend", "phone": "9876543210", "relationship": "Friend"},
+            json={
+                "name": "Trusted Friend",
+                "phone": "9876543210",
+                "email": "friend@example.com",
+                "relationship": "Friend",
+            },
         )
     ).json()
     alert = (

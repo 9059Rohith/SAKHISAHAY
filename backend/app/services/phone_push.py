@@ -38,6 +38,7 @@ async def register(repo, settings, user_id, data):
                 "user_id": user_id,
                 "pair_hash": token_hash(code),
                 "token": data.token,
+                "by_email": data.by_email,
                 "updated_at": now(),
             }
         },
@@ -77,16 +78,36 @@ async def access_token(client, identity):
 
 
 async def dispatch(repo, alert, user_id, identity):
-    targets = {c["pairing_code"] for c in alert["contacts"] if c.get("pairing_code")}
-    if not targets or alert["status"] != "active":
+    if alert["status"] != "active":
+        return alert
+    targets = {
+        token_hash(c["pairing_code"]): c["pairing_code"]
+        for c in alert["contacts"]
+        if c.get("pairing_code")
+    }
+    addresses = {c["email"].lower() for c in alert["contacts"] if c.get("email")}
+    sender = await repo.get("users", user_id)
+    if addresses and sender and sender.get("is_verified"):
+        recipient_ids = [
+            str(row["_id"])
+            async for row in repo.db.users.find(
+                {"email": {"$in": list(addresses)}, "is_verified": True, "is_active": True},
+                {"_id": 1},
+            )
+        ]
+        async for phone in repo.db.phone_receivers.find(
+            {"user_id": {"$in": recipient_ids}, "by_email": True}, {"pair_hash": 1}
+        ):
+            targets.setdefault(phone["pair_hash"], None)
+    if not targets:
         return alert
     statuses = dict(alert.get("phone_alerts", {}))
 
-    async def send(code, client, auth):
-        field = token_hash(code)[:32]
+    async def send(pair_hash, client, auth):
+        field = pair_hash[:32]
         if field in statuses:
             return
-        receiver = await repo.db.phone_receivers.find_one({"pair_hash": token_hash(code)})
+        receiver = await repo.db.phone_receivers.find_one({"pair_hash": pair_hash})
         if not receiver:
             statuses[field] = "unpaired"
             return
@@ -103,7 +124,8 @@ async def dispatch(repo, alert, user_id, identity):
         if not claimed:
             return
         data = {
-            "pair": code,
+            "pair": targets[pair_hash] or "",
+            "pair_hash": pair_hash,
             "id": alert["id"],
             "name": alert.get("sender_name") or "Your trusted contact",
             "phone": alert.get("sender_phone") or "",
@@ -137,14 +159,14 @@ async def dispatch(repo, alert, user_id, identity):
         statuses[field] = status
 
     try:
-        if not all(token_hash(code)[:32] in statuses for code in targets):
+        if not all(code[:32] in statuses for code in targets):
             await repo.rate_limit("phone-sos:" + user_id, 20, 3600)
             async with asyncio.timeout(8), httpx.AsyncClient(timeout=4) as client:
                 auth = await access_token(client, identity)
                 await asyncio.gather(*(send(code, client, auth) for code in targets))
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError, AppError):
         for code in targets:
-            statuses.setdefault(token_hash(code)[:32], "unconfirmed")
+            statuses.setdefault(code[:32], "unconfirmed")
     return {**alert, "phone_alerts": statuses}
 
 

@@ -41,7 +41,8 @@ for (const scenario of ["live", "denied", "offline"]) {
       Object.defineProperty(navigator, "geolocation", {
         value: {
           getCurrentPosition(ok, fail) {
-            denied ? fail({ code: 1 }) : ok(fix);
+            if (denied) fail({ code: 1 });
+            else ok(fix);
           },
           watchPosition(ok) {
             ok({ ...fix, coords: { ...fix.coords, latitude: 13 } });
@@ -139,3 +140,53 @@ for (const scenario of ["live", "denied", "offline"]) {
       await expect.poll(() => page.evaluate(() => window.cleared)).toBe(5);
   });
 }
+
+test("small-screen Send SOS sends once and a page refresh sends nothing", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "csrf_token", value: "test", url: baseURL },
+  ]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  let activations = 0;
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "geolocation", { value: undefined }),
+  );
+  await page.route("**/api/v1/**", async (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname;
+    let result = { items: [], pages: 0 };
+    if (path.endsWith("/auth/me"))
+      result = { id: "member", full_name: "Amrutha", role: "user" };
+    if (path.endsWith("/alerts") && req.method() === "POST") {
+      expect(req.postDataJSON().email_contacts).toBe(true);
+      activations++;
+      result = {
+        id: "test",
+        status: "active",
+        created_at: new Date().toISOString(),
+        contacts: [],
+        email_results: {},
+      };
+    }
+    await route.fulfill({ json: result });
+  });
+  await page.goto("/sos");
+  const send = page
+    .getByRole("link", { name: "Send SOS", exact: true })
+    .first();
+  await expect(send).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(activations).toBe(0);
+  await send.click();
+  await expect.poll(() => activations).toBe(1);
+  await page.reload();
+  await expect(send).toBeVisible();
+  expect(activations).toBe(1);
+});

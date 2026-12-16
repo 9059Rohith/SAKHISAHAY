@@ -1,3 +1,4 @@
+import { requestId } from "../lib/requestId";
 import { AnimatedHeading } from "../components/Motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -144,7 +145,7 @@ function Chatbot() {
     setError("");
     setInputValue("");
     setIsReplying(true);
-    const optimistic = { id: crypto.randomUUID(), role: "user", text };
+    const optimistic = { id: requestId(), role: "user", text };
     setMessages((prev) => [...prev, optimistic]);
     try {
       const result = await api.post("/chat/messages", {

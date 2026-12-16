@@ -5,7 +5,12 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 P = "/api/v1"
-CONTACT = {"name": "Trusted Person", "phone": "9876543210", "relationship": "Family"}
+CONTACT = {
+    "name": "Trusted Person",
+    "phone": "9876543210",
+    "email": "friend@example.com",
+    "relationship": "Family",
+}
 REPORT = {
     "title": "Travel incident",
     "category": "stalking",

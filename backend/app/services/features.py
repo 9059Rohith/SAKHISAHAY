@@ -21,6 +21,35 @@ class FeatureService:
         self.repo = repo
         self.settings = settings
 
+    async def incoming_contacts(self, user):
+        if not user.get("is_verified"):
+            return {"items": [], "verification_required": True}
+        collection = self.repo.db.contacts
+        address = {"$regex": "^" + re.escape(user["email"]) + "$", "$options": "i"}
+        owners = await collection.distinct("user_id", {"email": address})
+        ids = [object_id(owner) for owner in owners if owner != user["id"]]
+        saved = {
+            str(email).lower()
+            for email in await collection.distinct("email", {"user_id": user["id"]})
+        }
+        users = self.repo.db.users.find(
+            {"_id": {"$in": ids}, "is_active": True, "is_verified": True},
+            {"full_name": 1, "email": 1, "phone": 1},
+        )
+        items = [
+            {
+                "name": person["full_name"],
+                "email": person["email"],
+                "phone": person.get("phone"),
+                "mutual": person["email"].lower() in saved,
+            }
+            async for person in users
+        ]
+        return {
+            "items": sorted(items, key=lambda row: row["name"].lower()),
+            "verification_required": False,
+        }
+
     async def create(self, collection, user_id, data):
         values = data.model_dump()
         if collection == "reports":

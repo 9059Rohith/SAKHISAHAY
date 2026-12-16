@@ -99,6 +99,7 @@ test("real account, persisted contacts, incidents, AI, live share, SOS, logout a
 
   await page.goto("/emergency-contacts");
   await page.locator("#ec-name").fill("Trusted Test Contact");
+  await page.locator("#ec-email").fill("demo@example.com");
   await page.locator("#ec-phone").fill("9876543210");
   await page.locator("#ec-relationship").selectOption("Friend");
   await page.getByRole("button", { name: "Add Contact", exact: true }).click();

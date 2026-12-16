@@ -50,11 +50,13 @@ Email verification and email-based password recovery are implemented behind conf
 
 ## Sending SOS messages
 
-Save trusted contacts with Indian mobile numbers and optional email addresses. Under Account, you can add your own callback number. On SOS, choose the primary contact and whether to share this device’s location. Confirm activation to save the event, submit emails to saved contacts with addresses through the configured SMTP service and open a prefilled WhatsApp draft for the primary contact. Press Send in WhatsApp. Each contact also has an SMS draft and dialer link. SMS and calls use the device’s mobile plan.
+Install `android/releases/SakhiSahay.apk` (v1.1, Android 7 or later) on both phones. Use a separate verified email account on each phone. Under Account, tap **Enable phone alerts**, allow notifications and save your callback number. Google Play services and a current Android System WebView are required for app alerts.
+
+Save your contact's account email and Indian mobile number in Emergency Contacts. The other person can select **Add back** and save to make the contact mutual. **Send SOS** on the dashboard or header starts an alert, requests location and sends email and app notifications. Opening the SOS page directly lets you review location settings before confirming. SMS, telephone and WhatsApp buttons open the corresponding apps.
 
 With permission and an initial GPS fix, the message includes coordinates, a Google Maps link and a private one-hour tracking link. Keep the SOS page open on the sender’s phone for updates. The guest map refreshes every ten seconds and displays the time of the last saved fix. Resolve the SOS to stop tracking and revoke the link. A failed network request can delay revocation until the sender reconnects and retries. Anyone who receives the private link can open it until revocation or expiry.
 
-The free SOS workflow uses existing SMTP and requires no new environment variables, dependencies, Firebase setup or database migration. The existing alerts collection stores the sender snapshot, latest position, update time and sharing expiry. Guest access uses a signed token scoped to that alert. Existing optional Twilio endpoints remain available to previously configured API clients. See [deployment instructions](docs/DEPLOYMENT.md) for MongoDB, SMTP and Vercel configuration.
+SOS emails use the configured SMTP service. Android notifications use Firebase Cloud Messaging and the production deployment identity. The existing alerts collection stores the sender snapshot, latest position, update time and sharing expiry. Guest access uses a signed token scoped to that alert. Existing optional Twilio endpoints remain available to previously configured API clients. See [deployment instructions](docs/DEPLOYMENT.md) for MongoDB, SMTP and Vercel configuration.
 
 ## Visual experience
 

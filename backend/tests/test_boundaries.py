@@ -149,7 +149,12 @@ async def test_invalid_ownership_updates_and_missing_alert(user):
     assert (
         await c.patch(
             P + "/contacts/000000000000000000000000",
-            json={"name": "Person", "phone": "9876543210", "relationship": "Friend"},
+            json={
+                "name": "Person",
+                "phone": "9876543210",
+                "email": "friend@example.com",
+                "relationship": "Friend",
+            },
         )
     ).status_code == 404
     assert (

@@ -11,7 +11,10 @@ export default function PhonePairing() {
       try {
         if (detail.event === "error") throw new Error(detail.value);
         if (detail.event !== "registration") return;
-        const result = await api.post("/phones/register", detail.value);
+        const result = await api.post("/phones/register", {
+          ...detail.value,
+          by_email: navigator.userAgent.includes("SakhiSahayAndroid/1.1"),
+        });
         if (active) {
           window.SakhiPhone.postMessage("paired:" + result.message);
           setCode(result.message);
@@ -28,13 +31,20 @@ export default function PhonePairing() {
       window.removeEventListener("sakhiphone", receive);
     };
   }, []);
-  if (!window.SakhiPhone) return null;
+  if (!window.SakhiPhone)
+    return navigator.userAgent.includes("SakhiSahayAndroid/") ? (
+      <p role="status">
+        Update Android System WebView and reopen SakhiSahay to enable phone
+        alerts.
+      </p>
+    ) : null;
   return (
     <section>
       <h2>Receive SOS alerts</h2>
       <p>
-        Enable notifications on this phone. Share its pairing code privately
-        with the person whose alerts you want to receive.
+        Enable notifications to receive SOS alerts from verified contacts who
+        save your verified account email. Older app versions also need the
+        pairing code.
       </p>
       <button
         className="night-button"
@@ -45,11 +55,12 @@ export default function PhonePairing() {
           window.SakhiPhone.postMessage("register");
         }}
       >
-        {busy ? "Connecting�" : "Enable alerts and show code"}
+        {busy ? "Connecting..." : "Enable phone alerts"}
       </button>
       {code && (
         <p>
-          Pairing code <strong style={{ userSelect: "all" }}>{code}</strong>
+          Phone alerts enabled. Optional pairing code{" "}
+          <strong style={{ userSelect: "all" }}>{code}</strong>
         </p>
       )}
       {error && <p role="alert">{error}</p>}

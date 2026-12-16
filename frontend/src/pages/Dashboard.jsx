@@ -1,3 +1,4 @@
+import { queueSos } from "../lib/sosIntent";
 import { AnimatedHeading } from "../components/Motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -83,10 +84,13 @@ export default function Dashboard() {
           </span>
           <h2>Need help right now?</h2>
           <p>Quickly reach emergency tools and the people you trust.</p>
-          <Link to="/sos" className="night-button danger">
-            <Icon name="siren" size={18} /> Open emergency tools
+          <Link to="/sos" onClick={queueSos} className="night-button danger">
+            <Icon name="siren" size={18} /> Send SOS
           </Link>
-          <small>Calls and messages require your action.</small>
+          <small>
+            Emails your contacts and alerts their enabled phones. Allow location
+            to share your live map.
+          </small>
         </section>
       </div>
       <div className="dashboard-tools">

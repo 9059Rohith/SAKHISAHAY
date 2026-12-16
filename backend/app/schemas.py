@@ -69,13 +69,13 @@ class Message(BaseModel):
 
 
 class PhoneRegistration(Strict):
+    by_email: bool = False
     device: str = Field(pattern=r"^[0-9a-f-]{36}$")
     token: str = Field(min_length=20, max_length=4096)
 
 
-class ContactIn(Strict):
+class ContactFields(Strict):
     pairing_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{16}$")
-    email: EmailStr | None = None
     name: str = Field(min_length=2, max_length=100)
     phone: str = Field(pattern=r"^[6-9]\d{9}$")
     relationship: Literal["Family", "Friend", "Guardian", "Other"]
@@ -87,7 +87,12 @@ class DocumentOut(BaseModel):
     updated_at: datetime
 
 
-class ContactOut(DocumentOut, ContactIn):
+class ContactIn(ContactFields):
+    email: EmailStr
+
+
+class ContactOut(DocumentOut, ContactFields):
+    email: EmailStr | None = None  # Contacts saved before email was required.
     model_config = ConfigDict(extra="ignore")
 
 
@@ -157,6 +162,7 @@ class ChatPair(BaseModel):
 
 
 class AlertIn(Strict):
+    email_contacts: bool = False
     share_live: bool = False
     message: str = Field(min_length=1, max_length=1000)
     coordinates: Coordinates | None = None
@@ -164,6 +170,7 @@ class AlertIn(Strict):
 
 
 class AlertOut(DocumentOut):
+    email_results: dict[str, str] = Field(default_factory=dict)
     phone_alerts: dict[str, str] = Field(default_factory=dict)
     sender_name: str | None = None
     sender_phone: str | None = None

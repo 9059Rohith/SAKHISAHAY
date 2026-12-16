@@ -171,6 +171,11 @@ async def contacts(
     return await request.app.state.repo.list("contacts", user["id"], page, page_size, q)
 
 
+@router.get("/contacts/incoming", tags=["Contacts"])
+async def incoming_contacts(request: Request, user: User):
+    return await request.app.state.features.incoming_contacts(user)
+
+
 @router.post("/contacts", response_model=s.ContactOut, status_code=201, tags=["Contacts"])
 async def create_contact(data: s.ContactIn, request: Request, user: User):
     return await request.app.state.features.create("contacts", user["id"], data)
@@ -278,9 +283,24 @@ async def alerts(request: Request, user: User, page: PageNumber = 1, page_size: 
 @router.post("/alerts", response_model=s.AlertOut, status_code=201, tags=["SOS"])
 async def create_alert(data: s.AlertIn, request: Request, user: User):
     alert = await request.app.state.features.alert(user, data)
-    return await phone_push.dispatch(
-        request.app.state.repo, alert, user["id"], request.headers.get("x-vercel-oidc-token")
+
+    async def email(contact):
+        try:
+            result = await request.app.state.features.notify(
+                user, alert["id"], contact["id"], "email"
+            )
+            return contact["id"], result["message"]
+        except AppError:
+            return contact["id"], "unavailable"
+
+    mail = [email(c) for c in alert["contacts"] if data.email_contacts and c.get("email")]
+    pushed, results = await asyncio.gather(
+        phone_push.dispatch(
+            request.app.state.repo, alert, user["id"], request.headers.get("x-vercel-oidc-token")
+        ),
+        asyncio.gather(*mail),
     )
+    return {**pushed, "email_results": dict(results)}
 
 
 @router.patch("/alerts/{id}/position", response_model=s.Message, tags=["SOS"])
