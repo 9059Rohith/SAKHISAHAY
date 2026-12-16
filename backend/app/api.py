@@ -146,7 +146,9 @@ async def verify_email(data: s.Verify, request: Request):
 
 @router.patch("/users/me", response_model=s.UserOut, tags=["Accounts"])
 async def profile(data: s.Profile, request: Request, user: User):
-    return await request.app.state.repo.update("users", user["id"], data.model_dump())
+    return await request.app.state.repo.update(
+        "users", user["id"], data.model_dump(exclude_unset=True)
+    )
 
 
 @router.get("/contacts", response_model=s.Page[s.ContactOut], tags=["Contacts"])
@@ -262,7 +264,12 @@ async def alerts(request: Request, user: User, page: PageNumber = 1, page_size: 
 
 @router.post("/alerts", response_model=s.AlertOut, status_code=201, tags=["SOS"])
 async def create_alert(data: s.AlertIn, request: Request, user: User):
-    return await request.app.state.features.alert(user["id"], data)
+    return await request.app.state.features.alert(user, data)
+
+
+@router.patch("/alerts/{id}/position", response_model=s.Message, tags=["SOS"])
+async def alert_position(id: str, data: s.Coordinates, request: Request, user: User):
+    return await request.app.state.features.alert_position(id, user["id"], data)
 
 
 @router.post("/alerts/{id}/contacts/{contact_id}/{channel}", response_model=s.Message, tags=["SOS"])

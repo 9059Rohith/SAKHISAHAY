@@ -43,6 +43,13 @@ export default function ShareViewer() {
         <Feedback error={error} />
         {share ? (
           <>
+            {share.activated_at && (
+              <p>
+                <strong>{share.sender_name} · Active SOS</strong>
+                <br />
+                Activated {new Date(share.activated_at).toLocaleString()}
+              </p>
+            )}
             <LocationMap
               latitude={share.latitude}
               longitude={share.longitude}

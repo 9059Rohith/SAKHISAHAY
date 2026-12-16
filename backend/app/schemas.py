@@ -44,10 +44,12 @@ class Verify(Strict):
 
 
 class Profile(Strict):
+    phone: str | None = Field(None, pattern=r"^[6-9]\d{9}$")
     full_name: str = Field(min_length=2, max_length=100)
 
 
 class UserOut(BaseModel):
+    phone: str | None = None
     id: str
     full_name: str
     email: str
@@ -123,6 +125,8 @@ class ShareOut(DocumentOut, Coordinates):
 
 
 class PublicShare(BaseModel):
+    sender_name: str | None = None
+    activated_at: datetime | None = None
     latitude: float
     longitude: float
     accuracy: float | None
@@ -147,12 +151,17 @@ class ChatPair(BaseModel):
 
 
 class AlertIn(Strict):
+    share_live: bool = False
     message: str = Field(min_length=1, max_length=1000)
     coordinates: Coordinates | None = None
     idempotency_key: str = Field(min_length=10, max_length=100)
 
 
 class AlertOut(DocumentOut):
+    sender_name: str | None = None
+    sender_phone: str | None = None
+    tracking_token: str | None = None
+    tracking_expires: datetime | None = None
     message: str
     coordinates: Coordinates | None = None
     status: Literal["active", "resolved"]

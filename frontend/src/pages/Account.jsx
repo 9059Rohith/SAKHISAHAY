@@ -214,6 +214,7 @@ export function AccountPage() {
   const { user, setUser, logout } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState(user.full_name);
+  const [phone, setPhone] = useState(user.phone || "");
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -249,7 +250,12 @@ export function AccountPage() {
             onSubmit={(e) => {
               e.preventDefault();
               run(async () => {
-                setUser(await api.patch("/users/me", { full_name: name }));
+                setUser(
+                  await api.patch("/users/me", {
+                    full_name: name,
+                    phone: phone || null,
+                  }),
+                );
                 setMessage("Profile saved");
               });
             }}
@@ -262,6 +268,16 @@ export function AccountPage() {
                 maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label>
+              Callback mobile number (optional, 10 Indian digits)
+              <input
+                type="tel"
+                pattern="[6-9][0-9]{9}"
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
               />
             </label>
             <button className="night-button" disabled={busy}>

@@ -50,11 +50,11 @@ Email verification and email-based password recovery are implemented behind conf
 
 ## Sending SOS messages
 
-Add a trusted contact’s Indian mobile number and optional email under Emergency Contacts. Create an SOS with or without coordinates. Choose **Open WhatsApp**, **Open SMS** or **Open email** to review and send from your own account. A compatible messaging app is required.
+Save trusted contacts with Indian mobile numbers and optional email addresses. Under Account, you can add your own callback number. On SOS, choose the primary contact and whether to share this device’s location. Confirm activation to save the event, submit emails to saved contacts with addresses through the configured SMTP service and open a prefilled WhatsApp draft for the primary contact. Press Send in WhatsApp. Each contact also has an SMS draft and dialer link. SMS and calls use the device’s mobile plan.
 
-For server-side sending, configure SMTP as described below. Twilio SMS uses `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_SMS_FROM`. You can supply `TWILIO_API_KEY_SID` and `TWILIO_API_KEY_SECRET` in place of the auth token. WhatsApp uses the same credentials, a registered `TWILIO_WHATSAPP_FROM` number and an approved `TWILIO_WHATSAPP_CONTENT_SID` template whose variables are the sender’s name (1) and location link or location-unavailable text (2). Use numbers in international format. Only message contacts who agreed to receive alerts.
+With permission and an initial GPS fix, the message includes coordinates, a Google Maps link and a private one-hour tracking link. Keep the SOS page open on the sender’s phone for updates. The guest map refreshes every ten seconds and displays the time of the last saved fix. Resolve the SOS to stop tracking and revoke the link. A failed network request can delay revocation until the sender reconnects and retries. Anyone who receives the private link can open it until revocation or expiry.
 
-Each **Send** button submits one message for that alert, recipient and channel. **Accepted** means the provider accepted the request. **Pending** or **unconfirmed** means receipt is unknown. You can contact the person directly using the Open buttons.
+The free SOS workflow uses existing SMTP and requires no new environment variables, dependencies, Firebase setup or database migration. The existing alerts collection stores the sender snapshot, latest position, update time and sharing expiry. Guest access uses a signed token scoped to that alert. Existing optional Twilio endpoints remain available to previously configured API clients. See [deployment instructions](docs/DEPLOYMENT.md) for MongoDB, SMTP and Vercel configuration.
 
 ## Visual experience
 

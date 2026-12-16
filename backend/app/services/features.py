@@ -1,5 +1,8 @@
 import asyncio
+import hashlib
+import hmac
 import json
+import re
 from datetime import timedelta
 from email.message import EmailMessage
 
@@ -76,6 +79,27 @@ class FeatureService:
     async def public_share(self, token):
         if len(token) > 100:
             raise AppError(404, "NOT_FOUND", "Share not found or expired")
+        if token.startswith("sos-"):
+            match = re.fullmatch(r"sos-([a-f0-9]{24})-([a-f0-9]{64})", token)
+            if not match or not hmac.compare_digest(token, self.tracking_token(match[1])):
+                raise AppError(404, "NOT_FOUND", "Location sharing has stopped or expired")
+            alert = await self.repo.find(
+                "alerts",
+                {
+                    "_id": object_id(match[1]),
+                    "status": "active",
+                    "tracking_expires": {"$gt": now()},
+                },
+            )
+            if not alert:
+                raise AppError(404, "NOT_FOUND", "Location sharing has stopped or expired")
+            return {
+                **alert["coordinates"],
+                "sender_name": alert["sender_name"],
+                "activated_at": alert["created_at"],
+                "updated_at": alert["position_at"],
+                "expires_at": alert["tracking_expires"],
+            }
         share = await self.repo.find(
             "location_shares",
             {"token_hash": token_hash(token), "revoked": False, "expires_at": {"$gt": now()}},
@@ -84,13 +108,55 @@ class FeatureService:
             raise AppError(404, "NOT_FOUND", "Share not found, stopped or expired")
         return share
 
-    async def alert(self, user_id, data):
+    def tracking_token(self, alert_id):
+        signature = hmac.new(
+            self.settings.secret_key.encode(), f"sos:{alert_id}".encode(), hashlib.sha256
+        ).hexdigest()
+        return f"sos-{alert_id}-{signature}"
+
+    async def alert_position(self, alert_id, user_id, data):
+        stamp = now()
+        result = await self.repo.update_where(
+            "alerts",
+            {
+                "_id": object_id(alert_id),
+                "user_id": user_id,
+                "status": "active",
+                "tracking_expires": {"$gt": stamp},
+            },
+            {"coordinates": data.model_dump(), "position_at": stamp},
+        )
+        if not result:
+            raise AppError(404, "TRACKING_STOPPED", "Location sharing has stopped or expired")
+        return {"message": "Updated"}
+
+    async def alert(self, user, data):
+        user_id = user["id"]
+        stamp = now()
         result = await self.repo.create_once(
             "alerts",
             {"user_id": user_id, "idempotency_key": data.idempotency_key},
-            {**data.model_dump(), "status": "active"},
+            {
+                **data.model_dump(),
+                "status": "active",
+                "sender_name": user["full_name"],
+                "sender_phone": user.get("phone"),
+                "position_at": stamp,
+                "tracking_expires": (
+                    stamp + timedelta(hours=1) if data.share_live and data.coordinates else None
+                ),
+            },
         )
         contacts = await self.repo.list("contacts", user_id, page_size=100)
+        for page in range(2, contacts["pages"] + 1):
+            batch = await self.repo.list("contacts", user_id, page=page, page_size=100)
+            contacts["items"].extend(batch["items"])
+        if (
+            result.get("tracking_expires")
+            and result["tracking_expires"] > stamp
+            and result["status"] == "active"
+        ):
+            result["tracking_token"] = self.tracking_token(result["id"])
         await self.repo.audit(user_id, "sos_saved", "alerts", result["id"])
         return {**result, "contacts": contacts["items"], "available_channels": self.channels()}
 
@@ -136,6 +202,12 @@ class FeatureService:
             else "Location unavailable"
         )
         body = f"{user['full_name']} sent a SakhiSahay SOS. Please contact them immediately. {location}"
+        if channel == "email":
+            body += f"\n{alert['message']}\nActivated: {alert['created_at'].isoformat()}"
+            if alert.get("sender_phone"):
+                body += f"\nCall back: +91{alert['sender_phone']}"
+            if alert.get("tracking_expires") and alert["tracking_expires"] > now():
+                body += f"\nLive location: {self.settings.frontend_url.rstrip('/')}/share/{self.tracking_token(alert_id)}"
         cfg = self.settings
         status = "accepted"
         try:
