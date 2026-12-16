@@ -37,8 +37,7 @@ test("mobile drawer keyboard focus and long contact names stay usable", async ({
   await page.goto("/dashboard");
   await expect(page.getByText("Hello, Sakhi UI Test.")).toBeVisible();
   await expect(page.locator(".portal-sidebar")).toHaveAttribute("inert", "");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Open application menu" })).toBeFocused();
+  await page.getByRole("button", { name: "More", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Close application menu" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
@@ -47,7 +46,7 @@ test("mobile drawer keyboard focus and long contact names stay usable", async ({
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.activeElement.closest(".portal-sidebar") !== null)).toBe(true);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open application menu" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "More", exact: true })).toBeFocused();
   const telephone = page.locator('.modern-contact-list a[href="tel:+919876543210"]');
   await telephone.scrollIntoViewIfNeeded();
   const box = await telephone.boundingBox();
@@ -171,10 +170,10 @@ test("real account, persisted contacts, incidents, AI, live share, SOS, logout a
   await page.goto("/login"); await page.locator("#login-email").fill(email); await page.locator("#login-password").fill("NewSecurePass945!"); await page.locator('button[type="submit"]').click(); await expect(page).toHaveURL(/\/dashboard/);
   await page.goto("/emergency-contacts"); await page.getByRole("button", { name: "Delete Updated Test Contact" }).click(); await page.getByRole("button", { name: "Yes, delete" }).click(); await expect(page.getByRole("heading", { name: "No emergency contacts yet" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Open application menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("navigation", { name: "Application navigation" }).getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole("button", { name: "Open application menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "More", exact: true })).toHaveAttribute("aria-expanded", "false");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

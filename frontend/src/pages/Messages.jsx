@@ -62,6 +62,15 @@ function Conversation({ peer }) {
         ))}
       </div>
       <form onSubmit={send} className="night-form">
+        {!draft && (
+          <button
+            type="button"
+            className="night-button secondary"
+            onClick={() => setDraft("I arrived safely.")}
+          >
+            Draft a safe-arrival check-in
+          </button>
+        )}
         <label>
           Message
           <textarea
